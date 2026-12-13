@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-13T14:24:18.543Z",
-  "durationMs": 32386,
-  "passed": 36,
+  "date": "2026-12-13T14:46:16.311Z",
+  "durationMs": 51419,
+  "passed": 43,
   "failed": 0,
-  "skipped": 2,
+  "skipped": 3,
   "flaky": 0,
   "projects": [
     "desktop",
@@ -39,6 +39,12 @@
       "passed": 4,
       "failed": 0,
       "skipped": 0
+    },
+    {
+      "file": "motion.spec.ts",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 1
     },
     {
       "file": "smoke.spec.ts",
