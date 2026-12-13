@@ -96,7 +96,7 @@ class App {
     this.timer = setInterval(() => this.setState({ now: Date.now() }), 15000);
     if (this.state.intro) {
       try { sessionStorage.setItem('azziz-intro2', '1'); } catch (e) {}
-      this.introT = setTimeout(() => this.setState({ intro: false, introHold: false }), 2600);
+      this.introT = setTimeout(() => this.setState({ intro: false }), 3400);
     }
     const root = this.root0;
     if (!root || !window.matchMedia) return;

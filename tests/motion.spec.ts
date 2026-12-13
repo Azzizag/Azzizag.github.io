@@ -18,7 +18,7 @@ test("built CSS keeps animation-timeline out of the animation shorthand", () => 
 test("page scrolls with the mouse wheel after the opening animation", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "Wheel is a desktop input");
   await page.goto("/");
-  await page.waitForTimeout(3200);
+  await page.waitForTimeout(4000);
   await page.mouse.wheel(0, 900);
   await page.waitForTimeout(400);
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(500);

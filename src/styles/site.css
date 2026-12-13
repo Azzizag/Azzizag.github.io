@@ -75,9 +75,9 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 /* ===== intro + sound ===== */
 .intro{position:fixed;inset:0;z-index:95;color:#e8ece9;cursor:pointer}
 .icols{position:absolute;inset:0;display:flex}
-.icol{flex:1;height:100%;background:#0b0d0c;margin-right:-1px;animation:colUp .65s cubic-bezier(.7,0,.2,1) calc(1.62s + var(--i) * .06s) forwards}
+.icol{flex:1;height:100%;background:#0b0d0c;margin-right:-1px;animation:colUp .7s cubic-bezier(.7,0,.2,1) calc(2.25s + var(--i) * .07s) forwards}
 @keyframes colUp{to{transform:translateY(-101%)}}
-.intro-inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:28px 32px;animation:introGone .3s ease 1.55s forwards}
+.intro-inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:28px 32px;animation:introGone .35s ease 2.15s forwards}
 @keyframes introGone{to{opacity:0;transform:translateY(-24px)}}
 .intro.skip .icol{animation-delay:calc(var(--i) * .035s);animation-duration:.45s}
 .intro.skip .intro-inner{animation-delay:0s;animation-duration:.15s}
@@ -87,21 +87,21 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 @keyframes introFade{to{opacity:1}}
 .intro-mid{display:flex;flex-direction:column;align-items:center;gap:28px}
 .iwrap{position:relative;height:1em;width:100%;overflow:hidden;font-size:clamp(64px,13vw,190px);font-weight:700;letter-spacing:-0.055em;line-height:1}
-.iw{position:absolute;inset:0;text-align:center;transform:translateY(105%);animation:iwCycle .3s cubic-bezier(.6,0,.2,1) calc(.12s + var(--i) * .2s) both}
-.iw.last{animation:iwIn .4s cubic-bezier(.2,.8,.1,1) .92s both}
+.iw{position:absolute;inset:0;text-align:center;transform:translateY(105%);animation:iwCycle .45s cubic-bezier(.6,0,.2,1) calc(.15s + var(--i) * .3s) both}
+.iw.last{animation:iwIn .45s cubic-bezier(.2,.8,.1,1) 1.3s both}
 .iw.last .serif{font-weight:400;font-style:italic;color:#4ade80;letter-spacing:-0.02em}
 @keyframes iwCycle{0%{transform:translateY(105%)}30%,70%{transform:none}100%{transform:translateY(-105%)}}
 @keyframes iwIn{0%{transform:translateY(105%)}100%{transform:none}}
 .ipipe{position:relative;width:min(460px,76vw);height:12px;display:flex;justify-content:space-between;align-items:center}
 .ip-line{position:absolute;left:5px;right:5px;top:50%;height:1px;background:rgba(232,236,233,.18);overflow:hidden}
-.ip-line::after{content:"";position:absolute;inset:0;background:#4ade80;transform-origin:left;transform:scaleX(0);animation:ipFill .85s cubic-bezier(.5,0,.3,1) .15s forwards}
+.ip-line::after{content:"";position:absolute;inset:0;background:#4ade80;transform-origin:left;transform:scaleX(0);animation:ipFill 1.25s cubic-bezier(.5,0,.3,1) .15s forwards}
 @keyframes ipFill{to{transform:scaleX(1)}}
-.ipipe i{position:relative;width:10px;height:10px;border-radius:50%;border:1px solid rgba(232,236,233,.35);background:#0b0d0c;animation:ipNode .2s ease calc(.15s + var(--i) * .2s) forwards}
+.ipipe i{position:relative;width:10px;height:10px;border-radius:50%;border:1px solid rgba(232,236,233,.35);background:#0b0d0c;animation:ipNode .25s ease calc(.15s + var(--i) * .3s) forwards}
 .ipipe i:last-child{animation-name:ipLast}
 @keyframes ipNode{to{background:#e8ece9;border-color:#e8ece9}}
 @keyframes ipLast{to{background:#4ade80;border-color:#4ade80;box-shadow:0 0 0 6px rgba(74,222,128,.18),0 0 24px rgba(74,222,128,.6)}}
 .icap{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(232,236,233,.6);opacity:0;animation:introFade .4s ease .95s forwards}
-.intro-on .ln>span{animation-delay:1.75s}.intro-on .d2>span{animation-delay:1.83s}.intro-on .d3>span{animation-delay:1.91s}.intro-on .fade{animation-delay:2s}.intro-on .stage{--hd:1.75s}
+.intro-on .ln>span{animation-delay:2.4s}.intro-on .d2>span{animation-delay:2.48s}.intro-on .d3>span{animation-delay:2.56s}.intro-on .fade{animation-delay:2.65s}.intro-on .stage{--hd:2.4s}
 .sndbtn i{display:block;width:3px;height:6px;border-radius:2px;background:currentColor;opacity:.55;transition:height .3s}
 .sndbtn.on i{opacity:1;animation:eq 1s ease-in-out infinite}
 .sndbtn.on i:nth-child(2){animation-delay:-.3s}.sndbtn.on i:nth-child(3){animation-delay:-.6s}.sndbtn.on i:nth-child(4){animation-delay:-.15s}
