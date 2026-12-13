@@ -1,0 +1,94 @@
+---
+// "This site is tested": shows the latest Playwright run of this portfolio.
+// The numbers come from src/data/test-report.json, written by scripts/write-test-report.mjs.
+import { profile } from "../data/profile";
+
+type FileResult = { file: string; passed: number; failed: number; skipped: number };
+type Report = { date: string; durationMs: number; passed: number; failed: number; skipped: number; projects: string[]; files: FileResult[] };
+
+const found = import.meta.glob<{ default: Report }>("/src/data/test-report.json", { eager: true });
+const report = Object.values(found)[0]?.default;
+
+// Plain-language description of each test file.
+const suites: Record<string, { title: string; what: string }> = {
+  "smoke.spec.ts": { title: "Smoke", what: "Every page opens, the main sections exist, and each case study shows the right project." },
+  "links.spec.ts": { title: "Links", what: "No broken internal links, and external links open safely in a new tab." },
+  "game.spec.ts": { title: "Game mode", what: "Start, move, open and go back with the keyboard on desktop and with taps on mobile." },
+  "layout.spec.ts": { title: "Layout", what: "No sideways scrolling on desktop or phone." },
+  "a11y.spec.ts": { title: "Accessibility", what: "No serious or critical WCAG 2 AA issues found by axe-core." },
+  "content.spec.ts": { title: "Content rules", what: "No em dashes and no leftover placeholder text on any page." },
+};
+
+const rows = Object.entries(suites).map(([file, s]) => {
+  const r = report?.files.find((f) => f.file.endsWith(file));
+  return { file, ...s, passed: r?.passed ?? 0, failed: r?.failed ?? 0 };
+});
+const total = report ? report.passed + report.failed : 0;
+const allGreen = report && report.failed === 0;
+const date = report
+  ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(report.date))
+  : "";
+const repo = profile.repo;
+---
+
+<section id="quality" class="block wrap quality" aria-labelledby="h-quality">
+  <div class="sec-head">
+    <h2 id="h-quality" class="sec-title">This site is tested</h2>
+    <p class="sec-note">
+      {report ? `Last run ${date}, ${(report.durationMs / 1000).toFixed(0)}s` : "Run npm run check to generate the report"}
+    </p>
+  </div>
+
+  <div class="q-grid">
+    <div class="q-score" data-locator="#test-report">
+      {report ? (
+        <>
+          <p class:list={["q-big", { red: !allGreen }]}>{report.passed}<span>/{total}</span></p>
+          <p class="q-label">{allGreen ? "tests passing" : `tests passing, ${report.failed} failing`}</p>
+          <p class="q-meta">Playwright on {report.projects.join(" and ")} Chrome, before every deploy.</p>
+        </>
+      ) : (
+        <p class="q-label">No test run recorded yet.</p>
+      )}
+      <p class="q-why">
+        I test software for a living, so this portfolio has its own automated test suite.
+        {repo ? <> The <a class="text-link" href={`${repo}/tree/main/tests`} target="_blank" rel="noopener">test code is public</a>.</> : " The test code lives in the tests folder of this site's repository."}
+      </p>
+    </div>
+
+    <ul class="q-suites">
+      {rows.map((r) => (
+        <li>
+          <span class:list={["q-dot", { fail: r.failed > 0, none: !report }]} aria-hidden="true"></span>
+          <span class="q-title">{r.title}</span>
+          <span class="q-count">{report ? `${r.passed} passed${r.failed ? `, ${r.failed} failed` : ""}` : "not run"}</span>
+          <span class="q-what">{r.what}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .q-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .q-score { background: var(--ink); color: #e9edf1; padding: clamp(24px, 3vw, 36px); border-radius: 6px; }
+  .q-big { font-family: var(--display); font-weight: 800; font-stretch: 75%; font-size: clamp(72px, 9vw, 128px); line-height: 0.9; letter-spacing: -0.03em; color: #5ee398; }
+  .q-big.red { color: #ff8a7a; }
+  .q-big span { color: #7f8b9a; font-size: 0.45em; letter-spacing: 0; }
+  .q-label { font-size: 20px; font-weight: 600; margin-top: 6px; }
+  .q-meta { color: #a9b4c2; font-size: 15px; margin-top: 4px; }
+  .q-why { margin-top: 22px; padding-top: 18px; border-top: 1px solid #263547; color: #c9d2dc; font-size: 15.5px; }
+  .q-why .text-link { color: #fff; }
+  .q-suites { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .q-suites li {
+    display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline;
+    padding: 14px 0; border-bottom: 1px solid var(--line);
+  }
+  .q-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pass); align-self: center; }
+  .q-dot.fail { background: #c0392b; }
+  .q-dot.none { background: var(--line); }
+  .q-title { font-weight: 700; font-size: 17px; }
+  .q-count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .q-what { grid-column: 2 / -1; color: var(--muted); font-size: 15px; }
+  @media (max-width: 860px) { .q-grid { grid-template-columns: 1fr; } }
+</style>
