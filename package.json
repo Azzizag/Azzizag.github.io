@@ -1,0 +1,25 @@
+{
+  "name": "azka-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test": "playwright test",
+    "test:report": "node scripts/write-test-report.mjs",
+    "check": "astro build && playwright test; node scripts/write-test-report.mjs && astro build"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "astro": "^7.4.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0"
+  }
+}
