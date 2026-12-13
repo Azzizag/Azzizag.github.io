@@ -1,0 +1,178 @@
+---
+import { runner } from "../data/profile";
+const total = runner.tests.reduce((sum, t) => sum + t.ms, 0);
+---
+
+<section class="runner" id="runner" aria-labelledby="runner-title" data-runner>
+  <div class="bar">
+    <p class="cmd" id="runner-title"><span aria-hidden="true">$ </span>{runner.command}</p>
+    <button class="rerun" type="button" data-rerun>Run tests</button>
+  </div>
+
+  <ol class="tests">
+    {runner.tests.map((t, i) => (
+      <li data-state="pass" style={`--i:${i}`}>
+        <a href={`#${t.target}`}>
+          <span class="mark" aria-hidden="true"></span>
+          <span class="title">{t.title}</span>
+          <span class="meta"><span class="tag">{t.tag}</span><span class="ms" data-ms={t.ms}>{t.ms}ms</span></span>
+        </a>
+      </li>
+    ))}
+    <li data-state="pending" class="pending">
+      <span class="row">
+        <span class="mark" aria-hidden="true"></span>
+        <span class="title">{runner.pending}</span>
+        <span class="meta"><span class="tag">pending</span></span>
+      </span>
+    </li>
+  </ol>
+
+  <p class="sum" aria-live="polite" data-sum>
+    <span class="ok">{runner.tests.length} passing</span>{" "}
+    <span class="rest">({(total / 1000).toFixed(1)}s), 1 pending</span>
+  </p>
+  <p class="hint">Click a passing test to see the evidence.</p>
+</section>
+
+<style>
+  .runner {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px 16px;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.5;
+    box-shadow: 0 30px 50px -36px rgba(20, 32, 51, 0.45);
+  }
+  .bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px solid var(--line);
+  }
+  .cmd { color: var(--muted); overflow-wrap: anywhere; }
+  .rerun {
+    flex: none;
+    font: 500 13px/1 var(--mono);
+    color: var(--ink); background: var(--paper);
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 8px 11px; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .rerun:hover { border-color: var(--ink); }
+  .rerun:disabled { color: var(--muted); cursor: progress; border-color: var(--line); }
+
+  .tests { list-style: none; margin: 0; padding: 0; }
+  .tests li { border-top: 1px dashed var(--line); }
+  .tests li:first-child { border-top: 0; }
+  .tests a, .tests .row {
+    display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: start;
+    padding: 9px 6px; margin: 0 -6px; border-radius: 6px;
+    text-decoration: none; color: var(--ink);
+  }
+  .tests a:hover { background: var(--paper); }
+  .tests a:hover .title { text-decoration: underline; text-decoration-color: var(--pass); text-underline-offset: 3px; }
+
+  .mark {
+    width: 18px; height: 18px; border-radius: 50%;
+    display: inline-grid; place-items: center;
+    margin-top: 1.5px;
+    border: 1.5px solid #c4ccd4;
+  }
+  [data-state="pass"] .mark { background: var(--pass-soft); border-color: transparent; }
+  [data-state="pass"] .mark::before {
+    content: ""; width: 8px; height: 4px; margin-top: -2px;
+    border-left: 2px solid var(--pass); border-bottom: 2px solid var(--pass);
+    transform: rotate(-45deg);
+  }
+  [data-state="running"] .mark {
+    border-color: var(--line); border-top-color: var(--ink);
+    animation: spin 0.7s linear infinite;
+  }
+  [data-state="queued"] .title, [data-state="running"] .title { color: var(--muted); }
+  [data-state="queued"] .ms, [data-state="running"] .ms { visibility: hidden; }
+  .pending .mark { border-style: dashed; border-color: var(--muted); }
+  .pending .title { color: var(--muted); }
+  .pending[data-state="queued"] { opacity: 0.45; }
+
+  .meta { display: flex; gap: 10px; align-items: baseline; padding-top: 1px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .ms { min-width: 4.2ch; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .sum { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .sum .ok { color: var(--pass); font-weight: 500; }
+  .sum .rest { color: var(--muted); }
+  .runner[data-busy] .sum { visibility: hidden; }
+  .hint { margin-top: 4px; color: var(--muted); font-size: 12.5px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 560px) {
+    .runner { padding: 14px 14px 12px; font-size: 13px; }
+    .tests a, .tests .row { grid-template-columns: 18px 1fr; gap: 10px; }
+    .meta { display: none; }
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+
+  const root = document.querySelector<HTMLElement>("[data-runner]");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (root) {
+    const rows = Array.from(root.querySelectorAll<HTMLLIElement>(".tests li:not(.pending)"));
+    const pending = root.querySelector<HTMLLIElement>(".tests li.pending");
+    const button = root.querySelector<HTMLButtonElement>("[data-rerun]");
+    let tl: gsap.core.Timeline | null = null;
+
+    const run = () => {
+      if (reduce) return;
+      tl?.kill();
+      root.setAttribute("data-busy", "");
+      if (button) { button.disabled = true; button.textContent = "Running..."; }
+      rows.forEach((r) => r.setAttribute("data-state", "queued"));
+      pending?.setAttribute("data-state", "queued");
+
+      tl = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        onComplete: () => {
+          pending?.setAttribute("data-state", "pending");
+          root.removeAttribute("data-busy");
+          if (button) { button.disabled = false; button.textContent = "Run again"; }
+          gsap.from(root.querySelector(".sum"), { autoAlpha: 0, y: 4, duration: 0.35 });
+        },
+      });
+
+      rows.forEach((row) => {
+        const ms = row.querySelector<HTMLElement>(".ms");
+        const target = Number(ms?.dataset.ms ?? 200);
+        const counter = { v: 0 };
+        tl!
+          .call(() => row.setAttribute("data-state", "running"))
+          .to(counter, {
+            v: target,
+            duration: 0.12 + target / 1400,
+            ease: "none",
+            onUpdate: () => { if (ms) ms.textContent = `${Math.round(counter.v)}ms`; },
+          })
+          .call(() => row.setAttribute("data-state", "pass"))
+          .fromTo(row.querySelector(".mark"), { scale: 0.4 }, { scale: 1, duration: 0.35, ease: "back.out(3)" }, "<");
+      });
+    };
+
+    button?.addEventListener("click", run);
+
+    // Run once when the runner first comes into view.
+    if (!reduce) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          setTimeout(run, 350);
+        }
+      }, { threshold: 0.4 });
+      io.observe(root);
+    } else if (button) {
+      button.hidden = true;
+    }
+  }
+</script>

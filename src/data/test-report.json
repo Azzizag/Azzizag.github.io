@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-10T04:41:34.965Z",
+  "durationMs": 19403,
+  "passed": 33,
+  "failed": 0,
+  "skipped": 9,
+  "flaky": 0,
+  "projects": [
+    "desktop",
+    "mobile"
+  ],
+  "files": [
+    {
+      "file": "a11y.spec.ts",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 3
+    },
+    {
+      "file": "content.spec.ts",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "game.spec.ts",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 3
+    },
+    {
+      "file": "layout.spec.ts",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "links.spec.ts",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 1
+    },
+    {
+      "file": "smoke.spec.ts",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 1
+    }
+  ]
+}
